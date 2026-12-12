@@ -1,0 +1,118 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/sections/Header.astro";
+import Footer from "../components/sections/Footer.astro";
+
+const runeSet = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ".split("");
+const runeEmbers = Array.from({ length: 25 }, (_, index) => ({
+  rune: runeSet[(index * 7 + 3) % runeSet.length],
+  x: `${(index * 43 + 7) % 100}%`,
+  y: `${(index * 61 + 11) % 100}%`,
+  delay: `-${(index % 9) * 0.63}s`,
+  duration: `${4.5 + (index % 6) * 0.82}s`,
+  size: `${1.5 + (index % 5) * 0.48}rem`,
+  drift: `${index % 2 === 0 ? -14 : 14}deg`,
+}));
+
+const cinders = Array.from({ length: 32 }, (_, index) => ({
+  x: `${(index * 29 + 13) % 100}%`,
+  y: `${(index * 47 + 19) % 100}%`,
+  delay: `-${(index % 11) * 0.48}s`,
+  duration: `${3.5 + (index % 7) * 0.7}s`,
+  drift: `${index % 2 === 0 ? -24 : 24}px`,
+  size: `${2 + (index % 3)}px`,
+}));
+---
+
+<Layout
+  title="Historias del Norte | Hidromiel Yggdrasil"
+  description="La primera gota de Yggdrasil. Próximamente, una nueva historia del norte."
+>
+  <Header />
+
+  <main class="stories-page" id="historias">
+    <div class="ember-field" aria-hidden="true">
+      {runeEmbers.map((ember) => (
+        <span
+          class="ember-rune"
+          style={`--x:${ember.x};--y:${ember.y};--delay:${ember.delay};--duration:${ember.duration};--size:${ember.size};--drift:${ember.drift}`}
+        >{ember.rune}</span>
+      ))}
+      {cinders.map((cinder) => (
+        <span
+          class="cinder"
+          style={`--x:${cinder.x};--y:${cinder.y};--delay:${cinder.delay};--duration:${cinder.duration};--drift:${cinder.drift};--size:${cinder.size}`}
+        ></span>
+      ))}
+    </div>
+
+    <div class="stories-container">
+      <header class="stories-heading">
+        <h1>Historias <span>del Norte</span></h1>
+        <div class="stories-rule" aria-hidden="true"><span>ᛟ</span></div>
+        <p class="coming-soon">Próximamente</p>
+      </header>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .stories-page {
+    --story-gold: #f6aa1c;
+    position: relative;
+    isolation: isolate;
+    min-height: 70vh;
+    overflow: hidden;
+    padding: clamp(8rem, 14vw, 11rem) 1.25rem clamp(4rem, 8vw, 7rem);
+    background:
+      radial-gradient(ellipse at 50% 13%, rgba(148, 27, 12, .28), transparent 48%),
+      linear-gradient(180deg, #090706 0%, #150804 48%, #080706 100%);
+  }
+  .ember-field { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
+  .stories-container { position: relative; z-index: 1; display: grid; place-items: center; width: min(100%, 1100px); min-height: 54vh; margin-inline: auto; }
+  .ember-rune {
+    position: absolute; left: var(--x); top: var(--y); color: #d84612;
+    font: var(--size)/1 serif; opacity: .12; user-select: none;
+    animation: rune-flame var(--duration) ease-in-out var(--delay) infinite alternate;
+  }
+  .cinder {
+    position: absolute; left: var(--x); top: var(--y); width: var(--size); height: var(--size);
+    border-radius: 50%; background: #ffbd52; opacity: 0;
+    box-shadow: 0 0 5px 2px rgba(255, 105, 24, .85), 0 0 15px rgba(255, 64, 8, .72);
+    animation: cinder-rise var(--duration) ease-out var(--delay) infinite;
+  }
+  @keyframes rune-flame {
+    0% { opacity: .06; transform: translate3d(0, 16px, 0) rotate(var(--drift)) scale(.86); filter: drop-shadow(0 0 2px rgba(173, 28, 5, .45)); }
+    34% { opacity: .34; color: #bc3908; filter: drop-shadow(0 0 8px rgba(255, 71, 11, .75)); }
+    58% { opacity: .78; color: #f6aa1c; text-shadow: 0 0 7px #ffae35, 0 0 24px #ed3d08, 0 0 48px rgba(188, 57, 8, .8); transform: translate3d(0, -5px, 0) rotate(calc(var(--drift) * -1)) scale(1.08); }
+    76% { opacity: .42; color: #e76518; filter: drop-shadow(0 0 13px rgba(246, 91, 17, .8)); }
+    100% { opacity: .1; transform: translate3d(0, -19px, 0) rotate(var(--drift)) scale(.9); filter: drop-shadow(0 0 2px rgba(173, 28, 5, .35)); }
+  }
+  @keyframes cinder-rise {
+    0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(.35); }
+    18% { opacity: .9; }
+    75% { opacity: .55; }
+    100% { opacity: 0; transform: translate3d(var(--drift), -95px, 0) scale(.05); }
+  }
+  .stories-heading { width: 100%; margin: 0 auto; text-align: center; }
+  .stories-heading h1 {
+    margin: 0; color: #fff8e9; font: 400 clamp(2.5rem, 7vw, 5.5rem)/1.05 var(--font-display, Georgia, serif);
+    letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 5px 35px rgba(0,0,0,.7);
+  }
+  .stories-heading h1 span { display: block; margin-top: .18em; color: var(--story-gold); }
+  .stories-rule { display: flex; align-items: center; gap: 1rem; max-width: 390px; margin: clamp(1.7rem, 4vw, 2.5rem) auto 0; color: var(--story-gold); }
+  .stories-rule::before, .stories-rule::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, rgba(246,170,28,.65)); }
+  .stories-rule::after { transform: rotate(180deg); }
+  .stories-rule span { font-size: 1.1rem; }
+  .coming-soon { margin: 1.35rem 0 0; color: rgba(255,255,255,.72); font: .82rem var(--font-heading, Georgia, serif); letter-spacing: .3em; text-transform: uppercase; }
+
+  @media (max-width: 520px) {
+    .stories-page { padding-inline: .8rem; }
+    .ember-rune { opacity: .12; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ember-rune, .cinder { animation: none; opacity: .25; }
+  }
+</style>

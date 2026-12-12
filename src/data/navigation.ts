@@ -3,26 +3,19 @@
 export interface NavLink {
   label: string;
   href: string;
+  rune?: string;
   cta?: boolean; // renders as a primary button
 }
 
 export const navLinks: NavLink[] = [
-  { label: "Nuestra Saga",  href: "#about"   },
-  { label: "Hidromiel",     href: "#gallery"  },
-  // { label: "Proceso",       href: "#process"  },
-  // { label: "Crónicas",      href: "#saga"     },
-  { label: "Contacto",      href: "#footer"   },
-  { label: "Comprar Ahora",   href: "#footer",  cta: true },
+  { label: "Nuestra Saga", href: "#about", rune: "ᛗ" },
+  { label: "Hidromiel", href: "#gallery", rune: "ᛃ" },
+  { label: "Puntos de venta", href: "/mapa", rune: "ᚷ" },
+  { label: "Festivales", href: "/festivales", rune: "ᚠ" },
+  { label: "Historias del Norte", href: "/historiasdelnorte", rune: "ᛟ" },
+  { label: "Contacto", href: "#footer", rune: "ᚨ" },
+  { label: "Tienda online", href: "/peticiones-especiales", cta: true },
 ];
 
-export const footerNavLinks: NavLink[] = [
-  { label: "Nuestra Saga",     href: "#about"   },
-  { label: "Hidromiel",     href: "#gallery" },
-  // { label: "El Proceso",       href: "#process" },
-  { label: "Puntos de Venta",  href: "/mapa"        },
-  // { label: "Mayoreo",          href: "#"        },
-  { label: "Contacto", href: "#"        },
-   { label: "Festivales",         href: "/festivales"    },
-      { label: "Peticiones especiales",         href: "#saga"    },
-     { label: "Historias del Norte",         href: "/historiasdelnorte"    },
-];
+// El footer replica exactamente las secciones del menú responsive.
+export const footerNavLinks = navLinks;

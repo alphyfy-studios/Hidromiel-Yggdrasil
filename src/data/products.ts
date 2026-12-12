@@ -1,6 +1,6 @@
 // src/data/products.ts
 // Centraliza los datos de productos para fácil mantenimiento.
-// Reemplaza `image` con la ruta real en /public/images/products/
+// Los archivos de /public/images/products se sirven desde /images/products.
 
 export interface Product {
   id: string;
@@ -9,7 +9,8 @@ export interface Product {
   tag: string;
   rune: string;
   description: string;
-  image?: string;   // e.g. '/images/products/odin-reserve.jpg'
+  description2:string;
+  image?: string;   // e.g. '/images/products/odin-reserve.webp'
   featured?: boolean;
 }
 
@@ -22,7 +23,7 @@ export const products: Product[] = [
   //   rune: "ᚢ",
   //   description:
   //     "El hidromiel más complejo de nuestra colección. Envejecido en barrica de roble con especias del Norte, notas de vainilla y miel de brezo silvestre.",
-  //   image:"/public/images/products/Productos.jpg",
+  //   image:"/images/products/Productos.webp",
   //     featured: true,
   // },
   // {
@@ -32,34 +33,37 @@ export const products: Product[] = [
   //   tag: "Clásico",
   //   rune: "ᚦ",
   //   description: "Hidromiel clásico, seco y refrescante. El favorito de los guerreros.",
-  //    image:"/public/images/products/Producto-Berserker.jpg",
+  //    image:"/images/products/Producto-Berserker.webp",
   // },
   // {
     id: 'Midgard',
     name: "Midgard",
-    subtitle: "Hidromiel dulce",
-    tag: "Frutal",
+    subtitle: "Hidromiel Cyser",
+    tag: "Semi seca",
     rune: "ᛚ",
-    description: "Infusionada con frutas y especias. Siéntete como en casa.",
-     image:"/public/images/products/yggdrasil_yellow_1.png",
+    description: "Infusionada con frutas y especias.",
+    description2:"Siéntete como en casa",
+     image:"/images/products/yggdrasil_yellow_1.webp",
   },
 
   {
     id: 'Vanir Blut',
     name: "Vanir Blut",
-    subtitle: "Hidromiel Seca",
-    tag: "Especiada",
+    subtitle: "Hidromiel Metheglin",
+    tag: "Dulce",
     rune: "ᚠ",
     description: "Infusionada con flores y especias. Honra el sacrificio de Kvasir, saborea la sabiduría.",
-    image:"/public/images/products/yggdrasil_red_1.png",
+    description2:"",
+    image:"/images/products/yggdrasil_red_1.webp",
   },
   {
     id: 'Berserker',
     name: "Berserker",
-    subtitle: "Hidromiel Semi dulce (proximamente)",
-    tag: "MUY PRONTO...",
+    subtitle: "Hidromiel Metheglin",
+    tag: "Semi dulce",
     rune: "ᚾ",
     description: "Infusionada con hierbas estimulantes. Sentirás el vigor de un guerrero.",
-     image:"/public/images/products/yggdrasil_green_1.png",
+    description2:"",
+     image:"/images/products/yggdrasil_green_1.webp",
   },
 ];
