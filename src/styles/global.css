@@ -31,7 +31,7 @@ body {
   font-family: var(--font-body);
   font-size: 1.05rem;
   line-height: 1.7;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 img { display: block; max-width: 100%; }
@@ -71,8 +71,8 @@ body::before {
 
 .section-label {
   font-family: var(--font-heading);
-  font-size: 1.4rem;
-  letter-spacing: 0.4em;
+  font-size: clamp(.82rem, 2.4vw, 1.4rem);
+  letter-spacing: clamp(.14em, .7vw, .4em);
   text-transform: uppercase;
   color: var(--gold);
   margin-bottom: 0.6rem;
@@ -139,47 +139,18 @@ body::before {
   color: var(--gold);
   box-shadow: 0 0 20px rgba(246,170,28,0.2);
 }
-.whatsapp-float {
-    position: fixed;
-    bottom: 25px;
-    right: 25px;
-    background-color: #25d366;
-    color: #fff;
-    border-radius: 50%;
-    width: 60px;
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    z-index: 1000;
-    transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
-    animation: pulse 2s infinite;
-  }
+main section[id] { scroll-margin-top: 5.75rem; }
+main #hero { scroll-margin-top: 0; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
-  .whatsapp-float:hover {
-    transform: scale(1.1);
-    background-color: #22bf5b;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-  }
+@media (max-width: 700px) {
+  main section[id] { scroll-margin-top: 4.75rem; }
+  body::before { display: none; }
+}
 
-  .whatsapp-icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  /* Animación de pulso llamativa */
-  @keyframes pulse {
-    0% {
-      box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
-    }
-    70% {
-      box-shadow: 0 0 0 15px rgba(37, 211, 102, 0);
-    }
-    100% {
-      box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
-    }
-  }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
 
 /* ── ANIMATIONS ── */
 @keyframes glowPulse {

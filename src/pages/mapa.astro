@@ -80,7 +80,7 @@ import Footer from "../components/sections/Footer.astro";
   import { salesLocations } from "../data/locations";
 
   const initialCenter: [number, number] = [20.6769, -103.3475];
-  const map = L.map("map", { scrollWheelZoom: true }).setView(initialCenter, 15);
+  const map = L.map("map", { scrollWheelZoom: false }).setView(initialCenter, 15);
 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -181,7 +181,7 @@ import Footer from "../components/sections/Footer.astro";
   }
   .map-heading h1 {
     margin: 0; color: var(--gold-light); font-family: var(--font-display, Georgia, serif);
-    font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1.08; text-shadow: 0 3px 24px #0009;
+    font-size: clamp(1.9rem, 6vw, 4.5rem); line-height: 1.08; text-shadow: 0 3px 24px #0009;
   }
   .intro { max-width: 620px; margin: 1rem auto 0; color: #e8dece; line-height: 1.7; }
   .location-layout {
@@ -252,7 +252,7 @@ import Footer from "../components/sections/Footer.astro";
     .place-panel { border-left: 0; border-top: 1px solid rgba(246,170,28,.4); }
     .place-coordinates { margin-top: 1rem; }
   }
-  @media (max-width: 600px) { .map-page { padding: 3rem 1rem; } #map { min-height: 350px; } }
+  @media (max-width: 600px) { .map-page { padding: 3rem 1rem; }  #map { height: clamp(16rem, 55svh, 24rem); min-height: 0; } }
 </style>
 
 <style is:global>

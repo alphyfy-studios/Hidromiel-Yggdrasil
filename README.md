@@ -1,7 +1,7 @@
 # Yggdrasil Meadery — Astro Project
 
 Landing page para hidromiel artesanal vikingo, construida con Astro 4.
-Cero JavaScript de cliente por defecto. Toda la interactividad (menú hamburger) es CSS puro.
+Astro genera páginas estáticas y carga JavaScript donde hay interacciones, como el carrito, el menú y el mapa.
 
 ## 🚀 Inicio rápido
 
@@ -11,6 +11,8 @@ npm run dev       # http://localhost:4321
 npm run build     # Genera dist/
 npm run preview   # Preview del build
 ```
+
+Para probar la versión compilada, abre la dirección que muestra `npm run preview` en el navegador. Los recursos de `dist/` se sirven por HTTP.
 
 ## 📁 Estructura del proyecto
 
@@ -94,10 +96,9 @@ yggdrasil-meadery/
 | `--gold`       | `#f6aa1c` | Color primario de marca    |
 | `--white`      | `#ffffff` | Texto principal            |
 
-## 🛒 Peticiones especiales y pagos
+## 🛒 Pedidos por WhatsApp
 
-- El catálogo y sus precios editables están en `src/data/shop-products.ts`.
-- Mientras `price` sea `null`, la tienda muestra **Precio por definir** y no permite iniciar un cobro.
-- El carrito se guarda en el navegador. El checkout presenta PayPal, Google Pay y tarjeta, pero no solicita ni almacena datos de tarjeta.
-- Para activar pagos reales, configura `PUBLIC_CHECKOUT_ENDPOINT` (consulta `.env.example`) con la URL de un backend seguro. El navegador envía `POST` con `{ method, items: [{ id, quantity }] }`; el backend debe verificar los precios, crear una sesión con el proveedor y devolver `{ checkoutUrl }`.
-- Guarda las claves privadas de PayPal o del procesador de pagos solo en el servidor, nunca en variables `PUBLIC_`.
+- El catálogo y los precios se editan en `src/data/shop-products.ts`.
+- El carrito guarda las cajas y las mezclas personalizadas en el navegador.
+- El botón **Pedir por WhatsApp** abre un borrador con las cantidades, presentaciones y el subtotal. La persona confirma el envío desde WhatsApp.
+- El número de WhatsApp se edita en `src/data/contact.ts`.
