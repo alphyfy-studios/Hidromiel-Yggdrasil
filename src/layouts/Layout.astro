@@ -17,6 +17,7 @@ const {
 const isStoriesPage = Astro.url.pathname.replace(/\/$/, "") === "/historiasdelnorte";
 
 import WhatsAppButton from '../components/ui/WhatsAppButton.astro';
+import FireTransition from '../components/ui/FireTransition.astro';
 
 ---
 
@@ -58,6 +59,7 @@ import WhatsAppButton from '../components/ui/WhatsAppButton.astro';
     <!-- Botón flotante de WhatsApp -->
     {showWhatsApp && !isStoriesPage && <WhatsAppButton
       message="¡Hola! Me gustaría obtener más información sobre Hidromiel Yggdrasil." />}
+    <FireTransition />
   </body>
 </html>
 

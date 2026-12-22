@@ -4,6 +4,9 @@
 ---
 
 <section id="hero">
+  <div class="hero-runes" aria-hidden="true">
+    {Array.from("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ", rune => <span>{rune}</span>)}
+  </div>
   <div class="container hero-content">
     <p class="hero-eyebrow">ᚠ · Hidromiel Nórdica Artesanal · ᚠ</p>
 
@@ -65,25 +68,25 @@
     z-index: 0;
   }
 
-  /* Runas de fondo animadas */
-  #hero::after {
-    content: "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
+  .hero-runes {
     position: absolute;
     inset: 0;
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(3, 1fr);
     align-items: center;
-    justify-content: center;
-    font-size: clamp(5rem, 20vw, 18rem);
-    color: var(--red1);
-    /* opacity: 0.04; */
-    opacity: 0.18;
     pointer-events: none;
-    letter-spacing: 0.2em;
-    word-break: break-all;
-    padding: 2rem;
-    z-index: 0;
-    line-height: 1;
-    animation: bgDrift 20s ease-in-out infinite alternate;
+    color: rgba(148, 27, 12, .21);
+    font: clamp(3rem, 8vw, 9rem)/1 serif;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-runes .glowing { animation: rune-starlight 3.6s ease-in-out; }
+  }
+
+  @keyframes rune-starlight {
+    0%, 100% { color: rgba(148, 27, 12, .21); text-shadow: 0 0 0 transparent; }
+    45% { color: var(--rune-peak, rgba(255, 201, 103, .66)); text-shadow: 0 0 .15em rgba(255, 194, 76, .52), 0 0 .34em rgba(246, 145, 38, .32); }
   }
 
   .hero-content {
@@ -154,11 +157,82 @@
   }
 
   @media (max-width: 700px) {
-    #hero { padding: 6.6rem 0 2.75rem; }
-    #hero::after { animation: none; }
+    #hero {
+      --rune-rail: clamp(1.9rem, 10vw, 3rem);
+      padding: 6.6rem 0 2.75rem;
+    }
+
+    .hero-runes {
+      inset-block: 5.8rem auto;
+      height: calc(min(100%, 100svh) - 6.8rem);
+      --rune-peak: rgba(255, 207, 112, .88);
+      grid-template-columns: repeat(2, var(--rune-rail));
+      grid-template-rows: repeat(12, minmax(0, 1fr));
+      justify-content: space-between;
+      font-size: clamp(1.5rem, 6.4vw, 2.25rem);
+    }
+
+    .hero-runes span:nth-child(even) { transform: translateY(.4rem); }
+
+    #hero .hero-content {
+      width: calc(100% - 2 * var(--rune-rail));
+      padding-inline: .25rem;
+    }
+
+    .hero-title { font-size: clamp(1.95rem, 8vw, 2.6rem); }
+    .hero-desc { text-shadow: 0 1px .5rem #080302; }
+
     .hero-cta-wrap .btn { justify-content: center; padding-inline: 1rem; text-align: center; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #hero::after, .hero-eyebrow, .hero-title, .hero-desc, .hero-cta-wrap { animation: none; }
+    .hero-eyebrow, .hero-title, .hero-desc, .hero-cta-wrap { animation: none; }
   }
 </style>
+
+<script>
+  const field = document.querySelector<HTMLElement>('.hero-runes');
+  if (field) {
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const runes = Array.from(field.querySelectorAll('span'));
+    let visible = false;
+    let timer: number | undefined;
+
+    const lightRune = (elapsed = 0) => {
+      const resting = runes.filter(rune => !rune.classList.contains('glowing'));
+      const rune = resting[Math.floor(Math.random() * resting.length)];
+      if (rune) {
+        rune.style.animationDelay = -elapsed + 'ms';
+        rune.classList.add('glowing');
+      }
+    };
+
+    const schedulePulse = () => {
+      // Un pulso dura 3600 ms: caben tres o cuatro con estos intervalos.
+      timer = window.setTimeout(() => {
+        lightRune();
+        schedulePulse();
+      }, 950 + Math.random() * 150);
+    };
+
+    const update = () => {
+      window.clearTimeout(timer);
+      runes.forEach(rune => rune.classList.remove('glowing'));
+      if (visible && motion.matches && !document.hidden) {
+        lightRune();
+        lightRune(1000);
+        lightRune(2000);
+        schedulePulse();
+      }
+    };
+
+    field.addEventListener('animationend', event => {
+      if (event.target instanceof HTMLElement) event.target.classList.remove('glowing');
+    });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    }).observe(field);
+    motion.addEventListener('change', update);
+    document.addEventListener('visibilitychange', update);
+  }
+</script>

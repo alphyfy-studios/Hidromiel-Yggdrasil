@@ -1,0 +1,180 @@
+<div class="fire-transition" data-fire-transition hidden aria-hidden="true">
+  <div class="fire-veil"></div>
+  <div class="fire-brand">
+    <img src="/images/logoYGG.webp" width="216" height="216" alt="" />
+    <span>Hidromiel Yggdrasil</span>
+  </div>
+  <div class="fire-fallback"></div>
+  <canvas></canvas>
+</div>
+
+<script>
+  import { createFireRenderer } from '../../scripts/fire-transition';
+
+  const scene = document.querySelector<HTMLElement>('[data-fire-transition]');
+  const canvas = scene?.querySelector('canvas');
+
+  if (scene && canvas) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const duration = 2200;
+    let renderer: ReturnType<typeof createFireRenderer> | undefined;
+    let animationFrame = 0;
+    let sceneTimer = 0;
+    let recoveryTimer = 0;
+
+    scene.style.setProperty('--fire-duration', `${duration}ms`);
+
+    const clearScene = () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.clearTimeout(sceneTimer);
+      window.clearTimeout(recoveryTimer);
+      scene.hidden = true;
+    };
+
+    canvas.addEventListener('webglcontextlost', () => {
+      renderer = null;
+      scene.classList.remove('has-fire-renderer');
+      window.cancelAnimationFrame(animationFrame);
+    });
+
+    const playScene = (onComplete: () => void) => {
+      if (!scene.hidden) return;
+
+      if (renderer === undefined) renderer = createFireRenderer(canvas);
+      scene.classList.toggle('has-fire-renderer', Boolean(renderer));
+      scene.hidden = false;
+
+      const startedAt = performance.now();
+      const renderFrame = (now: number) => {
+        const progress = Math.max(0, Math.min((now - startedAt) / duration, 1));
+        renderer?.(progress);
+        if (progress < 1) animationFrame = window.requestAnimationFrame(renderFrame);
+      };
+
+      if (renderer) renderFrame(startedAt);
+      sceneTimer = window.setTimeout(() => {
+        window.cancelAnimationFrame(animationFrame);
+        renderer?.(1);
+        onComplete();
+      }, duration);
+    };
+
+    window.addEventListener('pagehide', clearScene);
+    window.addEventListener('pageshow', (event) => {
+      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+      if (!reducedMotion.matches && (event.persisted || navigation?.type === 'back_forward')) {
+        playScene(clearScene);
+      }
+    });
+
+    const pagePath = (pathname: string) => pathname.replace(/\/+$/, '').replace(/\/index\.html$/, '');
+
+    document.addEventListener('click', (event) => {
+      if (reducedMotion.matches || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      const link = event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>('a[href]')
+        : null;
+      if (!link || link.origin !== window.location.origin || link.hasAttribute('download') ||
+          (link.target && link.target.toLowerCase() !== '_self')) return;
+
+      const path = pagePath(link.pathname);
+      if (path === pagePath(window.location.pathname) || /\.[^/]+$/.test(path)) return;
+
+      event.preventDefault();
+      const destination = link.href;
+      playScene(() => {
+        window.location.assign(destination);
+        recoveryTimer = window.setTimeout(clearScene, 2000);
+      });
+    });
+  }
+</script>
+
+<style>
+  .fire-transition {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    overflow: hidden;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+  }
+
+  .fire-transition[hidden] { display: none; }
+
+  :global(html:has([data-fire-transition]:not([hidden]))) {
+    scrollbar-color: #080201 #080201;
+  }
+
+  .fire-veil,
+  .fire-fallback,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .fire-veil {
+    background: radial-gradient(ellipse at center, #230b04, #080201 72%);
+    animation: fire-veil-in 220ms ease-out both;
+  }
+
+  .fire-brand {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: .4rem;
+    width: 100%;
+    padding-inline: 1rem;
+    color: #ffcc76;
+    font: 700 clamp(1rem, 4vw, 2rem) / 1.2 var(--font-display);
+    letter-spacing: .08em;
+    mix-blend-mode: screen;
+    text-align: center;
+    text-shadow: 0 0 1.25rem #d64a19;
+    text-transform: uppercase;
+    animation: fire-brand-burn var(--fire-duration) linear both;
+  }
+
+  .fire-brand img {
+    width: clamp(8rem, 31vmin, 14rem);
+    height: auto;
+  }
+
+  canvas { display: none; }
+  .has-fire-renderer canvas { display: block; }
+  .has-fire-renderer .fire-fallback { display: none; }
+
+  .fire-fallback {
+    background:
+      radial-gradient(ellipse at 30% 24%, #ffb33c 0%, transparent 26%),
+      radial-gradient(ellipse at 76% 17%, #ff6a1c 0%, transparent 25%),
+      linear-gradient(#ffce64, #df4212 32%, #510d05 60%, #090201 90%);
+    clip-path: polygon(0 9%, 10% 18%, 23% 2%, 31% 14%, 43% 19%, 54% 4%, 64% 13%, 76% 0, 89% 16%, 100% 7%, 100% 100%, 0 100%);
+    transform-origin: center bottom;
+    animation: fire-fallback-rise var(--fire-duration) ease-in-out both;
+  }
+
+  @keyframes fire-veil-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes fire-brand-burn {
+    0% { opacity: 0; transform: scale(.95); }
+    20%, 43% { opacity: 1; transform: scale(1); }
+    64% { opacity: .66; filter: brightness(1.35); }
+    77%, 100% { opacity: 0; }
+  }
+
+  @keyframes fire-fallback-rise {
+    0%, 12% { transform: translateY(104%); }
+    86% { transform: scaleY(1.45); filter: brightness(1); }
+    100% { transform: scaleY(1.45); filter: brightness(.08); }
+  }
+</style>
